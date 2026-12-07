@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/VVVi/clickhouse-migrations/compare/v1.6.0...v1.6.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* update dependencies and resolve vulnerabilities ([f1569d9](https://github.com/VVVi/clickhouse-migrations/commit/f1569d91b79759ecf43dafc4bae32da86146b002))
+
 ## [1.6.0](https://github.com/VVVi/clickhouse-migrations/compare/v1.5.1...v1.6.0) (2026-10-25)
 
 
