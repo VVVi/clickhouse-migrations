@@ -28,30 +28,26 @@
     "postversion": "git push && git push --tags"
   },
   "dependencies": {
-    "@clickhouse/client": "^1.24.1",
+    "@clickhouse/client": "^1.25.0",
     "commander": "^14.0.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^20.19.43",
-    "@typescript-eslint/eslint-plugin": "^8.61.1",
-    "@typescript-eslint/parser": "^8.61.1",
-    "eslint": "^10.5.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-prettier": "^5.5.6",
-    "jest": "^30.4.2",
-    "prettier": "^3.8.4",
-    "ts-jest": "^29.4.11",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.2",
+    "ts-jest": "^29.4.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.61.1"
+    "typescript-eslint": "^8.75.0"
   },
   "overrides": {
-    "js-yaml": "^4.2.0",
-    "@babel/core": "^7.29.7",
-    "brace-expansion": "^5.0.12",
-    "test-exclude": "^8.0.0",
-    "glob": "^13.0.6"
+    "glob": "^15.0.2",
+    "test-exclude": {
+      "minimatch": "^11.0.11"
+    }
   },
   "files": [
     "lib/**/*"
