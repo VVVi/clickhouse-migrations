@@ -1,5 +1,6 @@
 import { describe, it, expect } from '@jest/globals';
 import exec from 'child_process';
+import { VERSION } from '../src/version';
 
 const execute = async (script: string, options: exec.ExecOptions) => {
   return new Promise<{ error: exec.ExecException | null; stdout: string; stderr: string }>((resolve) => {
@@ -22,6 +23,51 @@ const envVarsWithEngines = {
   CH_MIGRATIONS_DB_ENGINE: 'ENGINE=Atomic ON CLUSTER test_cluster',
   CH_MIGRATIONS_TABLE_ENGINE: 'ReplacingMergeTree',
 };
+
+describe('CLI commands', () => {
+  it.each(['--help', '-h', 'help'])('shows general help for %s', async (args) => {
+    const result = await execute(`node lib/cli.js ${args}`, { env: {} });
+
+    expect(result.error).toBeNull();
+    expect(result.stdout).toContain('migrate [options]');
+    expect(result.stderr).toBe('');
+  });
+
+  it.each(['help migrate', 'migrate --help', 'migrate -h'])('shows migration help for %s', async (args) => {
+    const result = await execute(`node lib/cli.js ${args}`, { env: { CH_MIGRATIONS_PASSWORD: 'private-value' } });
+
+    expect(result.error).toBeNull();
+    expect(result.stdout).toContain('Usage: clickhouse-migrations migrate [options]');
+    expect(result.stdout).toContain('--skip-db-creation');
+    expect(result.stdout).not.toContain('private-value');
+    expect(result.stderr).toBe('');
+  });
+
+  it.each(['--version', '-V', 'migrate --version'])('prints the version for %s', async (args) => {
+    const result = await execute(`node lib/cli.js ${args}`, { env: {} });
+
+    expect(result.error).toBeNull();
+    expect(result.stdout).toBe(`${VERSION}\n`);
+    expect(result.stderr).toBe('');
+  });
+
+  it.each([
+    ['', 'Usage: clickhouse-migrations'],
+    ['unknown', "error: unknown command 'unknown'"],
+    ['--unknown', "error: unknown option '--unknown'"],
+    ['migrate --unknown', "error: unknown option '--unknown'"],
+    ['migrate --host', "error: option '--host <name>' argument missing"],
+    ['migrate --skip-db-creation=false', "error: unknown option '--skip-db-creation=false'"],
+    ['migrate extra', "error: too many arguments for 'migrate'"],
+    ['migrate -- --help', "error: too many arguments for 'migrate'"],
+  ])('exits with a usage error for "%s"', async (args, message) => {
+    const result = await execute(`node lib/cli.js ${args}`, { env: envVars });
+
+    expect(result.error?.code).toBe(1);
+    expect(result.stderr).toContain(message);
+    expect(result.stdout).toBe('');
+  });
+});
 
 describe('Execution tests', () => {
   beforeEach(() => {

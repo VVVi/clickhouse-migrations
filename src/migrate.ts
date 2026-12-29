@@ -1,11 +1,10 @@
 import { createClient } from '@clickhouse/client';
 import type { ClickHouseClient, ClickHouseClientConfigOptions } from '@clickhouse/client';
-import { Command } from 'commander';
 import fs from 'fs';
 import crypto from 'crypto';
 
+import { parse_command } from './commands';
 import { parse_migration_sql, substitute_env } from './sql-parse';
-import { VERSION } from './version';
 
 const log = (type: 'info' | 'error' = 'info', message: string, error?: string) => {
   if (type === 'info') {
@@ -401,78 +400,36 @@ async function migration(...args: [options: MigrationOptions] | LegacyMigrationA
       skip_db_creation,
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : String(error);
-    const cause = error instanceof Error ? error.cause : undefined;
-    let detail: string | undefined;
-    if (cause !== undefined) {
-      detail = cause instanceof Error ? cause.message : String(cause);
-    }
-    log('error', message, detail);
-    process.exit(1);
+    exit_with_migration_error(error);
   }
 }
 
+const exit_with_migration_error = (error: unknown) => {
+  const message = error instanceof Error ? error.message : String(error);
+  const cause = error instanceof Error ? error.cause : undefined;
+  let detail: string | undefined;
+  if (cause !== undefined) {
+    detail = cause instanceof Error ? cause.message : String(cause);
+  }
+  log('error', message, detail);
+  process.exit(1);
+};
+
 const migrate = () => {
-  const program = new Command();
+  let command;
+  try {
+    command = parse_command(process.argv.slice(2), process.env);
+  } catch (error: unknown) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
 
-  program.name('clickhouse-migrations').description('ClickHouse migrations.').version(VERSION);
+  if (typeof command === 'string') {
+    console.log(command);
+    return;
+  }
 
-  program
-    .command('migrate')
-    .description('Apply migrations.')
-    .requiredOption('--host <name>', 'Clickhouse hostname (ex: http://clickhouse:8123)', process.env.CH_MIGRATIONS_HOST)
-    .requiredOption('--user <name>', 'Username', process.env.CH_MIGRATIONS_USER)
-    .requiredOption('--password <password>', 'Password', process.env.CH_MIGRATIONS_PASSWORD)
-    .requiredOption('--db <name>', 'Database name', process.env.CH_MIGRATIONS_DB)
-    .requiredOption('--migrations-home <dir>', "Migrations' directory", process.env.CH_MIGRATIONS_HOME)
-    .option(
-      '--db-engine <value>',
-      'ON CLUSTER and/or ENGINE clauses for database (default: "ENGINE=Atomic")',
-      process.env.CH_MIGRATIONS_DB_ENGINE,
-    )
-    .option(
-      '--table-engine <value>',
-      'Engine for the _migrations table (default: "MergeTree")',
-      process.env.CH_MIGRATIONS_TABLE_ENGINE,
-    )
-    .option(
-      '--timeout <value>',
-      'Client request timeout (milliseconds, default value 30000)',
-      process.env.CH_MIGRATIONS_TIMEOUT,
-    )
-    .option('--ca-cert <path>', 'CA certificate file path', process.env.CH_MIGRATIONS_CA_CERT)
-    .option('--cert <path>', 'Client certificate file path', process.env.CH_MIGRATIONS_CERT)
-    .option('--key <path>', 'Client key file path', process.env.CH_MIGRATIONS_KEY)
-    .option('--skip-db-creation', 'Skip database creation', process.env.CH_MIGRATIONS_SKIP_DB_CREATION === 'true')
-    .action(async (options: CliParameters) => {
-      try {
-        await run_migration({
-          migrations_home: options.migrationsHome,
-          host: options.host,
-          username: options.user,
-          password: options.password,
-          db_name: options.db,
-          db_engine: options.dbEngine,
-          table_engine: options.tableEngine,
-          timeout: options.timeout,
-          ca_cert: options.caCert,
-          cert: options.cert,
-          key: options.key,
-          skip_db_creation: options.skipDbCreation,
-        });
-      } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : String(error);
-        const cause = error instanceof Error ? error.cause : undefined;
-        let detail: string | undefined;
-        if (cause !== undefined) {
-          detail = cause instanceof Error ? cause.message : String(cause);
-        }
-        log('error', message, detail);
-        process.exit(1);
-      }
-    });
-
-  program.parse();
+  run_migration(command).catch(exit_with_migration_error);
 };
 
 export { migrate, migration };

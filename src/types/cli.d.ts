@@ -10,18 +10,3 @@ type MigrationsRowData = {
   checksum: string;
   migration_name: string;
 };
-
-type CliParameters = {
-  migrationsHome: string;
-  host: string;
-  user: string;
-  password: string;
-  db: string;
-  dbEngine?: string;
-  tableEngine?: string;
-  timeout?: string;
-  caCert?: string;
-  cert?: string;
-  key?: string;
-  skipDbCreation?: boolean;
-};
