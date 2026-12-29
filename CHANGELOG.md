@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0](https://github.com/VVVi/clickhouse-migrations/compare/v1.6.1...v1.7.0) (2026-12-29)
+
+
+### Features
+
+* reduce dependencies ([48a8884](https://github.com/VVVi/clickhouse-migrations/commit/48a88840e33aa18d1fb153bd93882026ca18276e))
+* update dependencies and drop nodejs 20 support ([379b5ea](https://github.com/VVVi/clickhouse-migrations/commit/379b5eaa55ed39b51018e3048d2a16b93f6af87d))
+
 ## [1.6.1](https://github.com/VVVi/clickhouse-migrations/compare/v1.6.0...v1.6.1) (2026-12-07)
 
 
