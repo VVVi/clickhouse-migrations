@@ -17,9 +17,9 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        node: [20, 22, 24, 26]
+        node: [22, 24, 26]
     steps:
-      - uses: actions/checkout@main
+      - uses: actions/checkout@v5
 
       - name: Setup NodeJS ${{ matrix.node }}
         uses: actions/setup-node@v5
@@ -44,14 +44,14 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        node: [20, 22, 24, 26]
+        node: [22, 24, 26]
         clickhouse: [head, latest]
 
     steps:
-      - uses: actions/checkout@main
+      - uses: actions/checkout@v5
 
       - name: Start ClickHouse (version - ${{ matrix.clickhouse }}) in Docker
-        uses: isbang/compose-action@v2.3.0
+        uses: hoverkraft-tech/compose-action@v3.2.5
         env:
           CLICKHOUSE_VERSION: ${{ matrix.clickhouse }}
         with:
